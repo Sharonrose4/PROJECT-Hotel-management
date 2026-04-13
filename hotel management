@@ -1,0 +1,82 @@
+import java.util.*;
+
+public class HotelManagement {
+    static Scanner sc = new Scanner(System.in);
+    static String[] roomType = new String[10];
+    static double[] roomPrice = new double[10];
+    static boolean[] roomAvail = new boolean[10];
+    static String[] guestName = new String[10];
+    static int[] bookingRoom = new int[10];
+    static int[] bookingGuest = new int[10];
+    static int[] bookingNights = new int[10];
+    static String[] bookingStatus = new String[10];
+    static int roomCount = 0, guestCount = 0, bookingCount = 0;
+
+    public static void main(String[] args) {
+        addRoom("Single", 1500); addRoom("Double", 2500); addRoom("Suite", 6000);
+
+        while (true) {
+            System.out.println("\n1.Rooms  2.Add Room  3.Register Guest  4.Book  5.Checkout  6.Cancel  7.Bookings  0.Exit");
+            int ch = sc.nextInt();
+            switch (ch) {
+                case 1 -> listRooms();
+                case 2 -> { System.out.print("Type: "); String t = sc.next();
+                             System.out.print("Price: "); double p = sc.nextDouble();
+                             addRoom(t, p); }
+                case 3 -> { System.out.print("Guest name: "); guestName[guestCount++] = sc.next();
+                             System.out.println("Guest ID: " + (guestCount - 1)); }
+                case 4 -> book();
+                case 5 -> checkout();
+                case 6 -> cancel();
+                case 7 -> listBookings();
+                case 0 -> { System.out.println("Bye!"); return; }
+            }
+        }
+    }
+
+    static void addRoom(String type, double price) {
+        roomType[roomCount] = type; roomPrice[roomCount] = price;
+        roomAvail[roomCount++] = true;
+        System.out.println("Room " + (roomCount - 1) + " added.");
+    }
+
+    static void listRooms() {
+        for (int i = 0; i < roomCount; i++)
+            System.out.printf("Room %d | %s | %.0f/night | %s%n",
+                i, roomType[i], roomPrice[i], roomAvail[i] ? "Available" : "Occupied");
+    }
+
+    static void book() {
+        System.out.print("Guest ID: "); int g = sc.nextInt();
+        System.out.print("Room No: ");  int r = sc.nextInt();
+        System.out.print("Nights: ");   int n = sc.nextInt();
+        if (g >= guestCount || r >= roomCount) { System.out.println("Invalid ID."); return; }
+        if (!roomAvail[r]) { System.out.println("Room not available."); return; }
+        roomAvail[r] = false;
+        bookingGuest[bookingCount] = g; bookingRoom[bookingCount] = r;
+        bookingNights[bookingCount] = n; bookingStatus[bookingCount] = "Active";
+        System.out.printf("Booked! ID:%d | Total: %.0f%n", bookingCount, roomPrice[r] * n);
+        bookingCount++;
+    }
+
+    static void checkout() {
+        System.out.print("Booking ID: "); int id = sc.nextInt();
+        if (id >= bookingCount || !bookingStatus[id].equals("Active")) { System.out.println("Invalid."); return; }
+        bookingStatus[id] = "Done"; roomAvail[bookingRoom[id]] = true;
+        System.out.println("Checked out. Total: " + (roomPrice[bookingRoom[id]] * bookingNights[id]));
+    }
+
+    static void cancel() {
+        System.out.print("Booking ID: "); int id = sc.nextInt();
+        if (id >= bookingCount || !bookingStatus[id].equals("Active")) { System.out.println("Invalid."); return; }
+        bookingStatus[id] = "Cancelled"; roomAvail[bookingRoom[id]] = true;
+        System.out.println("Cancelled.");
+    }
+
+    static void listBookings() {
+        for (int i = 0; i < bookingCount; i++)
+            System.out.printf("Booking %d | Guest:%s | Room:%d | Nights:%d | %.0f | %s%n",
+                i, guestName[bookingGuest[i]], bookingRoom[i],
+                bookingNights[i], roomPrice[bookingRoom[i]] * bookingNights[i], bookingStatus[i]);
+    }
+}
